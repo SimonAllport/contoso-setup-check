@@ -1,0 +1,14 @@
+name: Check secrets
+on: workflow_dispatch
+jobs:
+  check:
+    strategy:
+      matrix:
+        include:
+        - { env: dev, url: 'https://contoso-dev.crm11.dynamics.com', id: '00000000-0000-0000-0000-000000000001', secret: 'dummy shared secret' }
+        - { env: test, url: 'https://contoso-test.crm11.dynamics.com', id: '00000000-0000-0000-0000-000000000001', secret: 'dummy shared secret' }
+    runs-on: ubuntu-latest
+    environment: ${{ matrix.env }}
+    steps:
+    - env: { DV_URL: '${{ secrets.DV_URL }}', DV_CLIENT_ID: '${{ secrets.DV_CLIENT_ID }}', DV_CLIENT_SECRET: '${{ secrets.DV_CLIENT_SECRET }}', U: '${{ matrix.url }}', I: '${{ matrix.id }}', P: '${{ matrix.secret }}' }
+      run: '[ "$DV_URL" = "$U" ] && [ "$DV_CLIENT_ID" = "$I" ] && [ "$DV_CLIENT_SECRET" = "$P" ] && echo "all three opened as set"'
